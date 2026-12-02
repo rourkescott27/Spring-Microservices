@@ -135,7 +135,24 @@ services:
       - "8081:8081"
     networks:
       - backend
+  keycloak:
+    image: quay.io/keycloak/keycloak:15.0.2
+    restart: always
+    environment:
+      KEYCLOAK_USER: ${KEYCLOAK_USER}
+      KEYCLOAK_PASSWORD: ${KEYCLOAK_PASSWORD}
+    ports:
+      - "8082:8080"
+    volumes:
+      - keycloak_data:/opt/jboss/keycloak/standalone/data
+    networks:
+      backend:
+        aliases:
+          - "keycloak"
 
 networks:
   backend:
     driver: bridge
+
+volumes:
+  keycloak_data:
