@@ -17,34 +17,35 @@ import com.optimagrowth.organization.service.OrganizationService;
 import javax.annotation.security.RolesAllowed;
 
 @RestController
-@RequestMapping(value="v1/organization")
+@RequestMapping(value = "v1/organization")
 public class OrganizationController {
     @Autowired
     private OrganizationService service;
 
-    @RolesAllowed( {"ADMIN","USER" })
-    @RequestMapping(value="/{organizationId}",method = RequestMethod.GET)
-    public ResponseEntity<Organization> getOrganization( @PathVariable("organizationId") String organizationId) {
+    @RolesAllowed({"ADMIN", "USER"})
+    @RequestMapping(value = "/{organizationId}", method = RequestMethod.GET)
+    public ResponseEntity<Organization> getOrganization ( @PathVariable("organizationId") String organizationId ) {
         return ResponseEntity.ok(service.findById(organizationId));
     }
 
-    @RolesAllowed( {"ADMIN","USER" })
-    @RequestMapping(value="/{organizationId}",method = RequestMethod.PUT)
-    public void updateOrganization( @PathVariable("organizationId") String id, @RequestBody Organization organization) {
+    @RolesAllowed({"ADMIN", "USER"})
+    @RequestMapping(value = "/{organizationId}", method = RequestMethod.PUT)
+    public void updateOrganization ( @PathVariable("organizationId") String id, @RequestBody Organization organization ) {
         service.update(organization);
     }
 
-    @RolesAllowed( {"ADMIN","USER" })
+    @RolesAllowed({"ADMIN", "USER"})
     @PostMapping
-    public ResponseEntity<Organization>  saveOrganization(@RequestBody Organization organization) {
-    	return ResponseEntity.ok(service.create(organization));
+    public ResponseEntity<Organization> saveOrganization ( @RequestBody Organization organization ) {
+        return ResponseEntity.ok(service.create(organization));
     }
 
-    @RolesAllowed( "ADMIN" )
-    @RequestMapping(value="/{organizationId}",method = RequestMethod.DELETE)
+    @RolesAllowed("ADMIN")
+    @RequestMapping(value = "/{organizationId}", method = RequestMethod.DELETE)
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteOrganization( @PathVariable("id") String id,  @RequestBody Organization organization) {
-        service.delete(organization);
+    public void deleteOrganization ( @PathVariable("organizationId") String organizationId ) {
+        service.delete(organizationId);
+
     }
 
 }
