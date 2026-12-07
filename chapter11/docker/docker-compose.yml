@@ -51,7 +51,7 @@ services:
     ports:
       - "8070:8070"
     depends_on:
-#      Removed database: condition: service_healthy
+      #      Removed database: condition: service_healthy
       configserver:
         condition: service_healthy
     networks:
@@ -118,7 +118,7 @@ services:
     environment:
       PROFILE: "dev"
       CONFIGSERVER_URI: "http://configserver:8071"
-      CONFIGSERVER_PORT:   "8071"
+      CONFIGSERVER_PORT: "8071"
       DATABASESERVER_PORT: "5432"
       ENCRYPT_KEY: "IMSYMMETRIC"
       JAVA_TOOL_OPTIONS: "-Dspring.cloud.config.token=${VAULT_TOKEN}"
@@ -152,7 +152,7 @@ services:
   zookeeper:
     image: wurstmeister/zookeeper:latest
     ports:
-      - 2181:2181
+      - "2181:2181"
     networks:
       backend:
         aliases:
@@ -160,7 +160,7 @@ services:
   kafkaserver:
     image: wurstmeister/kafka:latest
     ports:
-      - 9092:9092
+      - "9092:9092"
     environment:
       - KAFKA_ADVERTISED_HOST_NAME=kafka
       - KAFKA_ADVERTISED_PORT=9092
@@ -177,11 +177,39 @@ services:
   redisserver:
     image: redis:alpine
     ports:
-      - 6379:6379
+      - "6379:6379"
     networks:
       backend:
         aliases:
           - "redis"
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.7.0
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+    volumes:
+      - esdata1:/usr/share/elasticsearch/data
+    ports:
+      - "9300:9300"
+      - "9200:9200"
+  kibana:
+    image: docker.elastic.co/kibana/kibana:7.7.0
+    container_name: kibana
+    environment:
+      ELASTICSEARCH_URL: "http://elasticsearch:9300"
+    ports:
+      - "5601:5601"
+  logstash:
+    image: docker.elastic.co/logstash/logstash:7.7.0
+    container_name: logstash
+    command:
+      - logstash
+      - -f
+      - /etc/logstash/conf.d/logstash.conf
+    volumes:
+      - ./config:/etc/logstash/conf.d
+    ports:
+      - "5000:5000"
 
 networks:
   backend:
@@ -189,3 +217,4 @@ networks:
 
 volumes:
   keycloak_data:
+  esdata1:
