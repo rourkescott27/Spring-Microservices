@@ -81,6 +81,10 @@ services:
         condition: service_started
       eurekaserver:
         condition: service_started
+      logstash:
+        condition: service_healthy
+      zipkin:
+        condition: service_started
     networks:
       backend:
         aliases:
@@ -104,6 +108,10 @@ services:
       database:
         condition: service_healthy
       configserver:
+        condition: service_started
+      logstash:
+        condition: service_healthy
+      zipkin:
         condition: service_started
     ports:
       - "8080:8080"
@@ -130,6 +138,10 @@ services:
       configserver:
         condition: service_started
       eurekaserver:
+        condition: service_started
+      logstash:
+        condition: service_healthy
+      zipkin:
         condition: service_started
     ports:
       - "8081:8081"
@@ -192,6 +204,16 @@ services:
     ports:
       - "9300:9300"
       - "9200:9200"
+    networks:
+      backend:
+        aliases:
+          - "elasticsearch"
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -fsS 'http://localhost:9200/_cluster/health?wait_for_status=yellow'" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
   kibana:
     image: docker.elastic.co/kibana/kibana:7.7.0
     container_name: kibana
@@ -199,6 +221,13 @@ services:
       ELASTICSEARCH_URL: "http://elasticsearch:9300"
     ports:
       - "5601:5601"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    networks:
+      backend:
+        aliases:
+          - "kibana"
   logstash:
     image: docker.elastic.co/logstash/logstash:7.7.0
     container_name: logstash
@@ -210,6 +239,34 @@ services:
       - ./config:/etc/logstash/conf.d
     ports:
       - "5000:5000"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/5000'" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      backend:
+        aliases:
+          - "logstash"
+  zipkin:
+    image: openzipkin/zipkin
+    container_name: zipkin
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    environment:
+      - STORAGE_TYPE=elasticsearch
+      - "ES_HOSTS=elasticsearch:9300"
+    ports:
+      - "9411:9411"
+    networks:
+      backend:
+        aliases:
+          - "zipkin"
 
 networks:
   backend:
