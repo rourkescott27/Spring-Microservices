@@ -1,6 +1,7 @@
 package com.optimagrowth.organization.events.source;
 
 import com.optimagrowth.organization.events.model.OrganizationChangeModel;
+import com.optimagrowth.organization.utils.ActionEnum;
 import com.optimagrowth.organization.utils.UserContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,16 +16,15 @@ public class SimpleSourceBean {
 
     private static final Logger logger = LoggerFactory.getLogger(SimpleSourceBean.class);
 
-    @Autowired
     public SimpleSourceBean ( Source source ) {
         this.source = source;
     }
 
-    public void publishOrganizationChange ( String action, String organizationId ) {
+    public void publishOrganizationChange ( ActionEnum action, String organizationId ) {
         logger.debug("Sending Kafka message {} for Organization Id: {}", action, organizationId);
         OrganizationChangeModel change = new OrganizationChangeModel(
                 OrganizationChangeModel.class.getTypeName(),
-                action,
+                action.toString(),
                 organizationId,
                 UserContext.getCorrelationId());
 
