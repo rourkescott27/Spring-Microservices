@@ -11,8 +11,8 @@
     <groupId>com.optimagrowth</groupId>
     <artifactId>gatewayserver</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>API Gateway server </name>
-    <description>API Gateway server </description>
+    <name>API Gateway server</name>
+    <description>API Gateway server</description>
 
     <properties>
         <java.version>11</java.version>
@@ -75,6 +75,14 @@
             <groupId>net.logstash.logback</groupId>
             <artifactId>logstash-logback-encoder</artifactId>
             <version>6.3</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-sleuth</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-sleuth-zipkin</artifactId>
         </dependency>
     </dependencies>
 
